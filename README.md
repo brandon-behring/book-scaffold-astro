@@ -148,7 +148,7 @@ built site); only `http(s)` values become links. Distinct from
 
 The generated `wrangler.toml` is preset-aware: academic/tools/minimal use Workers + Static Assets; course-notes/research-portfolio use Pages. Recipe 05 documents both deployment flows.
 
-For Brandon's books, the public URL follows a per-project-subdomain pattern: each book deploys to `<repo-slug>.brandon-behring.dev`. See [the Subdomain convention in brandon-behring.dev/README.md](https://github.com/brandon-behring/brandon-behring.dev#subdomain-convention) for the slug rule, dashboard click-path, and registry. Consumer books built from this scaffold should follow the same pattern unless deploying to a different domain.
+For Brandon's books, the public URL follows a per-project-subdomain pattern: each book deploys to `<repo-slug>.brandon-behring.dev`. See [the Subdomain convention in deploy-workflows/README.md](https://github.com/brandon-behring/deploy-workflows#subdomain-convention) for the slug rule, dashboard click-path, and registry. Consumer books built from this scaffold should follow the same pattern unless deploying to a different domain.
 
 The v5 single-book contract keeps the same thin consumer shape after the
 explicit-preset migration. Multi-guide consumers can replace their custom
