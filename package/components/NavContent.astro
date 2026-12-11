@@ -22,7 +22,7 @@ import { getCollection } from 'astro:content';
 import bookConfig from 'virtual:book-scaffold/book-config';
 import { academicParts } from '../src/schemas';
 import { academicPartHeading } from '../src/lib/academic-parts';
-import { chapterHref, apparatusHref, bookOf, isCurrentChapter, type ChapterLike, normalizeBase } from '../src/lib/nav-href';
+import { chapterHref, apparatusHref, bookOf, isCurrentChapter, indexHref, type ChapterLike, normalizeBase } from '../src/lib/nav-href';
 import { corpusBookIdFromPath, corpusBookIdOf } from '../src/lib/corpus';
 
 const profile = import.meta.env.BOOK_PROFILE;
@@ -133,10 +133,13 @@ for (const r of rows) {
   byPart.get(r.partKey)!.push(r);
 }
 
-// Index link: multi-book → the book's TOC at /<book>/; single-book → /chapters/.
-const chaptersIndexHref = currentBook
-  ? `${baseUrl}chapters/${currentBook}/`
-  : `${baseUrl}chapters/`;
+// Index link (#238): corpus → /chapters/<book>/; multi-book without corpus → /<book>/, or the
+// site root on a page in no book; single book → /chapters/. See indexHref in nav-href.ts.
+const chaptersIndexHref = indexHref(currentBook, {
+  multiBook: knownBooks.size > 0,
+  corpus: Boolean(bookConfig.corpus),
+  baseUrl,
+});
 const referencesHref = apparatusHref(
   'references',
   currentBook,
