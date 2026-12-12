@@ -109,6 +109,28 @@ export function apparatusHref(
   return normBase(baseUrl) + path;
 }
 
+/**
+ * The sidebar's index link (#238). Three app shapes, each with its own index route:
+ *   corpus mode        → `/chapters/<book>/` in a book; `/chapters/` outside one (unchanged)
+ *   book-routed (v4)   → `/<book>/` in a book; the site root outside one, because such an app
+ *                        has no `/chapters/` route (the /search/ and /references/ case)
+ *   otherwise          → `/chapters/`
+ * "Book-routed" needs both: the chapters carry a book (`multiBook`, from `bookField`) AND the
+ * chapter route is not under `/chapters/`. A book field alone is metadata: an app that keeps
+ * `chapterRoute: '/chapters/:id/'` still serves `/chapters/`, so its link stays there.
+ */
+export function indexHref(
+  currentBook: string | null,
+  opts: { multiBook: boolean; corpus: boolean; chapterRoute?: string; baseUrl?: string },
+): string {
+  const base = normBase(opts.baseUrl);
+  if (opts.corpus) return currentBook ? `${base}chapters/${currentBook}/` : `${base}chapters/`;
+  const route = opts.chapterRoute ?? '/chapters/:id/';
+  const bookRouted = opts.multiBook && !/^\/?chapters\//.test(route);
+  if (bookRouted) return currentBook ? `${base}${currentBook}/` : base;
+  return `${base}chapters/`;
+}
+
 /** Whether `entry` is the page at `currentPath` (trailing-slash tolerant). */
 export function isCurrentChapter(
   entry: ChapterLike,

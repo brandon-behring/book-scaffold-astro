@@ -15,6 +15,7 @@ import {
   bookOf,
   slugOf,
   isCurrentChapter,
+  indexHref,
   normalizeBase,
   baseNoSlash,
 } from '../dist/index.mjs';
@@ -137,4 +138,27 @@ test('Rationale route equality is exact at root and non-root bases (#182)', () =
   }
   assert.equal(onAnswersRoute('/', '/chapters/answers/'), false);
   assert.equal(onAnswersRoute('/foo/', '/foo/chapters/answers/'), false);
+});
+
+test('indexHref (#238): the index link for each app shape', () => {
+  const single = { multiBook: false, corpus: false };
+  const multi = { multiBook: true, corpus: false, chapterRoute: '/:id/' };
+  const corpus = { multiBook: true, corpus: true };
+  assert.equal(indexHref(null, single), '/chapters/', 'single book: unchanged');
+  assert.equal(indexHref(null, { ...single, baseUrl: '/foo' }), '/foo/chapters/');
+  assert.equal(indexHref('kg', multi), '/kg/', 'multi-book without corpus: the book TOC at /<book>/ (4.26 behaviour)');
+  assert.equal(indexHref(null, multi), '/', 'multi-book, page in no book (/search/, /references/): the site root, never /chapters/');
+  assert.equal(indexHref(null, { ...multi, baseUrl: '/foo' }), '/foo/');
+  assert.equal(indexHref('kg', { ...multi, baseUrl: '/foo/' }), '/foo/kg/');
+  assert.equal(indexHref('kg', corpus), '/chapters/kg/', 'corpus: unchanged');
+  assert.equal(indexHref(null, corpus), '/chapters/', 'corpus, no book: unchanged');
+  // A book field without book routing is metadata: /chapters/ is still served (review of #243).
+  assert.equal(indexHref(null, { multiBook: true, corpus: false }), '/chapters/', 'book field + default chapterRoute');
+  assert.equal(indexHref(null, { multiBook: true, corpus: false, chapterRoute: '/chapters/:slug/' }), '/chapters/');
+  assert.equal(indexHref('kg', { multiBook: true, corpus: false, chapterRoute: '/:book/:slug/' }), '/kg/');
+  for (const shape of [multi, { ...multi, baseUrl: '/foo/' }]) {
+    for (const book of [null, 'kg']) {
+      assert.doesNotMatch(indexHref(book, shape), /\/chapters\//, `multi-book never links /chapters/ (${book})`);
+    }
+  }
 });
