@@ -22,13 +22,14 @@ All notable changes to `book-scaffold-astro`. Format follows [Keep a Changelog](
   `/chapters/<book>/`, which it does not serve; and since 4.26.0, a page of
   such an app that belongs to no book (`/search/`, `/references/`) linked
   `/chapters/`, which it does not serve either. The link now comes from
-  `indexHref`: corpus mode keeps `/chapters/<book>/` and `/chapters/`; a
-  multi-book app without corpus links `/<book>/`, and the site root on a page
-  in no book; a single-book app keeps `/chapters/`.
+  `indexHref`: corpus mode keeps `/chapters/<book>/` and `/chapters/`; an app
+  whose chapters carry a book and whose `chapterRoute` is outside `/chapters/`
+  links `/<book>/`, and the site root on a page in no book; every other app
+  keeps `/chapters/` (a book field alone does not move the link).
 
 ### Added
 
-- `indexHref(currentBook, { multiBook, corpus, baseUrl })`, exported from the
+- `indexHref(currentBook, { multiBook, corpus, chapterRoute, baseUrl })`, exported from the
   package root: the index link for each app shape.
 - `defineBookConfig({ math })`: an explicit boolean that overrides the
   detection. Non-boolean values fail with a configuration error.

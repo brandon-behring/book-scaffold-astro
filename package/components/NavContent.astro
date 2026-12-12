@@ -133,11 +133,12 @@ for (const r of rows) {
   byPart.get(r.partKey)!.push(r);
 }
 
-// Index link (#238): corpus → /chapters/<book>/; multi-book without corpus → /<book>/, or the
-// site root on a page in no book; single book → /chapters/. See indexHref in nav-href.ts.
+// Index link (#238): corpus → /chapters/<book>/; book-routed (books + a chapter route outside
+// /chapters/) → /<book>/, or the site root on a page in no book; otherwise /chapters/.
 const chaptersIndexHref = indexHref(currentBook, {
   multiBook: knownBooks.size > 0,
   corpus: Boolean(bookConfig.corpus),
+  chapterRoute,
   baseUrl,
 });
 const referencesHref = apparatusHref(
