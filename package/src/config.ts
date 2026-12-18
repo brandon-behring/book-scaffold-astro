@@ -14,7 +14,7 @@ import mdx from '@astrojs/mdx';
 import preact from '@astrojs/preact';
 import sitemap from '@astrojs/sitemap';
 import type { AstroUserConfig } from 'astro';
-import type { BookConfigOptions } from './types.js';
+import type { BookConfigOptions, KatexRenderOptions } from './types.js';
 import { BOOK_PRESETS, NUMBER_STYLES, BookConfigError, resolvePreset } from './types.js';
 import { bookScaffoldIntegration } from './integration.js';
 import { PROFILES } from './profiles/index.js';
@@ -216,20 +216,23 @@ export async function defineBookConfig(
   const remarkPlugins: NonNullable<NonNullable<AstroUserConfig['markdown']>['remarkPlugins']> = [];
   const rehypePlugins: NonNullable<NonNullable<AstroUserConfig['markdown']>['rehypePlugins']> = [];
 
+  // One object for the body and for components: math in a string prop (a
+  // `<Figure caption>`) never reaches rehype-katex, so the component renders
+  // it itself with these options, read from the book-config virtual module
+  // (ssm-foundations#56). Null when this config does not wire KaTeX.
+  let katexOptions: KatexRenderOptions | null = null;
+
   if (wantsKatex) {
     const { default: remarkMath } = await import(/* @vite-ignore */ 'remark-math');
     const { default: rehypeKatex } = await import(/* @vite-ignore */ 'rehype-katex');
     const { ssmMacros } = await import('./lib/katex-macros.js');
-    const macros = { ...ssmMacros, ...consumerKatexMacros };
+    katexOptions = {
+      strict: 'error',
+      trust: true,
+      macros: { ...ssmMacros, ...consumerKatexMacros },
+    };
     remarkPlugins.push(remarkMath);
-    rehypePlugins.push([
-      rehypeKatex,
-      {
-        strict: 'error',
-        trust: true,
-        macros,
-      },
-    ]);
+    rehypePlugins.push([rehypeKatex, katexOptions]);
   }
 
   // v4.5.0: resolve portfolio backlink. Explicit `false` disables; explicit
@@ -287,6 +290,7 @@ export async function defineBookConfig(
       corpus,
       numberStyle,
       math,
+      katex: katexOptions,
       routes: mergedRoutes,
       mdxComponentsModule,
       extraStyles: mergedExtraStyles,

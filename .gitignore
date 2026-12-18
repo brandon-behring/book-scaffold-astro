@@ -1,5 +1,7 @@
 # build output
 dist/
+# consumer fixtures that build-level tests create and remove
+package/.test-*/
 # generated types
 .astro/
 

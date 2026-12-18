@@ -17,11 +17,40 @@ All notable changes to `book-scaffold-astro`. Format follows [Keep a Changelog](
   whether from the preset's KaTeX wiring, a composed style, or the consumer)
   and both tools read it. Configs without scaffold metadata keep the preset
   default.
+- **`<Figure caption>` renders its math (ssm-foundations#56).** A caption is a
+  string prop, so it never passed through the Markdown pipeline: a figure
+  caption showed `$\mu_i = e^{\lambda_i \Delta}$` and unexpanded macros as
+  typed. In a book whose math `defineBookConfig` wires (the academic and
+  research-portfolio presets), `<Figure>` and `<MarginFigure>` now render
+  `$…$` in the caption with the options and macro table the body is
+  configured with. What changes for the existing captions of such a book:
+  - The delimiters follow the body's rule, so a caption with two unescaped
+    dollar signs that used to print them now reads the text between them as
+    math. Write a literal dollar sign as `\$`; a caption that already has
+    `\$` now prints `$` where it printed `\$`. A dollar sign inside
+    backticks is not read as math.
+  - Math that KaTeX rejects under those options (an undefined macro; an
+    accented letter in math mode) stops the build with an error naming the
+    figure. The body is unchanged: rehype-katex renders a rejected expression
+    again without the strict rules, so a paragraph prints it in red or, for a
+    strict-rule violation, normally, and the build goes on. A book with an
+    undefined macro in a caption builds again once the macro is in
+    `katexMacros`.
+  - A macro the body defines with `\gdef` is not known in a caption.
+
+  Only math is rendered: backticks and emphasis stay as typed. A caption with
+  no dollar sign is printed byte for byte as before. Books without
+  scaffold-wired math are unchanged, and `alt` and the SVG `<title>` keep the
+  plain string.
 
 ### Added
 
 - `defineBookConfig({ math })`: an explicit boolean that overrides the
   detection. Non-boolean values fail with a configuration error.
+- `katex` on the `virtual:book-scaffold/book-config` module: the options the
+  body's math is rendered with (`strict`, `trust`, the merged macro table), or
+  `null` when the scaffold wires no KaTeX. A component that renders math in a
+  string prop reads them from there.
 
 ### Tests
 
@@ -31,7 +60,14 @@ All notable changes to `book-scaffold-astro`. Format follows [Keep a Changelog](
   (and `null` without metadata); `validate` accepting TeX braces in a
   course-notes book with `remark-math` while a math-free course-notes book
   still checks links between dollar signs; `qa` parsing TeX braces exactly when
-  the resolved config says math. Package suite: 756 passing; create-book: 32.
+  the resolved config says math. Caption math (ssm-foundations#56): the
+  splitter against the body's own parser (remark-math) on 30 strings and on
+  every string of up to six characters over a dollar sign, a backtick, a
+  backslash, a letter and a space; KaTeX output with scaffold and book
+  macros; HTML escaping equal to Astro's; the error that names the figure;
+  the options reaching components equal to the body's, and `null` for a
+  math-free book; and three built sites (a math book, a math-free book, a
+  caption with invalid TeX). Package suite: 783 passing; create-book: 32.
 
 ## [5.2.0] — 2026-07-13
 

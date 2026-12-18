@@ -76,6 +76,16 @@ declare module 'virtual:book-scaffold/book-config' {
       readonly preset: string;
       readonly books: readonly CorpusBook[];
     } | null;
+    /**
+     * The KaTeX options the book body is rendered with, or null when the
+     * scaffold wires no KaTeX. A component that renders math in a string prop
+     * (`<Figure caption>`) uses them, so the prop and the body agree.
+     */
+    katex: {
+      strict: 'error';
+      trust: true;
+      macros: Record<string, string>;
+    } | null;
   };
   export default bookConfig;
 }
