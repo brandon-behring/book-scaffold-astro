@@ -174,7 +174,11 @@ Use `<Figure>` as the accessibility boundary:
 />
 ```
 
-- `caption` states the point the reader should take from the figure.
+- `caption` states the point the reader should take from the figure. In a
+  book the scaffold renders math for, `$…$` in it is rendered like the body's
+  math, with the same macros; write a literal dollar sign as `\$`. Math that
+  KaTeX rejects (an undefined macro, for example) stops the build and names
+  the figure. Backticks and emphasis in a caption stay as typed.
 - `alt` is a short accessible name, not a duplicate of every visible label.
 - `desc` gives reading order, relationships, trend, and any conclusion carried
   by position, shape, line style, or color.
