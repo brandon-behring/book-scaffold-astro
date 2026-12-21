@@ -26,10 +26,25 @@
  *
  * The id prop registers the figure with the cross-reference label map
  * (consumed by `<XRef>`).
+ *
+ * Math in the caption (ssm-foundations#56): `caption` is a string, so it never
+ * passes through the Markdown pipeline. In a book the scaffold renders math
+ * for, `$…$` in it is rendered here with the KaTeX options and macros the
+ * body is configured with. Math that KaTeX rejects under those options (an
+ * undefined macro; an accented letter in math mode) stops the build with an
+ * error naming the figure. The body differs: rehype-katex renders a rejected
+ * expression a second time without the strict rules, so a paragraph prints
+ * it in red (a parse error) or normally (a strict-rule violation) and the
+ * build goes on. Each span starts from the configured macro table, so a
+ * macro the body defines with `\gdef` is not known here. In any other book
+ * the caption is printed as typed. Only math is rendered: backticks and
+ * emphasis stay as typed. `alt` and the SVG `<title>` keep the plain string.
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import bookConfig from 'virtual:book-scaffold/book-config';
 import { publicSvgPath, assembleSvg } from '../src/lib/figure.mjs';
+import { renderInlineMath } from '../src/lib/inline-math.mjs';
 
 interface Props {
   src: string;
@@ -57,6 +72,22 @@ if (localSvgPath) {
     inlineSvg = null;
   }
 }
+
+// `bookConfig.katex` is non-null exactly when the scaffold wires KaTeX into the
+// body. Such a book already resolves `katex` (the integration imports its
+// stylesheet). Another book may not have it, so it is imported only inside
+// this branch, and `@vite-ignore` asks the bundler not to resolve it.
+let captionHtml: string | null = null;
+if (caption && bookConfig.katex) {
+  const { default: katex } = await import(/* @vite-ignore */ 'katex');
+  const { macros, ...katexOptions } = bookConfig.katex;
+  captionHtml = renderInlineMath(
+    caption,
+    // A fresh macro table per span: KaTeX may write to the one it is given.
+    (tex: string) => katex.renderToString(tex, { ...katexOptions, macros: { ...macros } }),
+    { where: `<Figure${id ? ` id="${id}"` : ''}> caption` },
+  );
+}
 ---
 <figure class="figure" id={id}>
   {inlineSvg ? (
@@ -64,5 +95,7 @@ if (localSvgPath) {
   ) : (
     <img src={src} alt={altText} style={`width: ${width}; max-width: 100%;`} />
   )}
-  {caption && <figcaption>{caption}</figcaption>}
+  {caption && (captionHtml === null
+    ? <figcaption>{caption}</figcaption>
+    : <figcaption set:html={captionHtml} />)}
 </figure>

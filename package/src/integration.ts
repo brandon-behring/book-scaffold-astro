@@ -31,6 +31,7 @@ import {
   type CorpusApparatusRoute,
   type BookCorpus,
   type BookScaffoldIntegrationOptions,
+  type KatexRenderOptions,
   type SiblingBooks,
 } from './types.js';
 import {
@@ -125,6 +126,9 @@ function makeBookConfigVitePlugin(config: {
   apparatusRoutes: readonly string[];
   // v5.0.0 (#80): frozen serializable corpus registry, null in single-book mode.
   corpus: BookCorpus | null;
+  // The body's KaTeX options, or null when the scaffold wires no KaTeX.
+  // <Figure> renders the math of its caption with them (ssm-foundations#56).
+  katex: KatexRenderOptions | null;
 }) {
   // Serialize once at plugin-creation time so subsequent load() calls are O(1).
   const serialized = `export default ${JSON.stringify(config)};`;
@@ -316,6 +320,9 @@ export function bookScaffoldIntegration(
     // v5.2.1 (#230): defineBookConfig always resolves it; direct callers
     // that omit it get the preset default below.
     math,
+    // The body's KaTeX options, for components that render math in a string
+    // prop. Null unless defineBookConfig wired KaTeX.
+    katex,
     routes: userOverrides = {},
     extraStyles = [],
     mdxComponentsModule,
@@ -509,6 +516,7 @@ export function bookScaffoldIntegration(
                   ? inheritedCorpusApparatusRoutes
                   : apparatusRoutes ?? [],
                 corpus: corpus ?? null,
+                katex: katex ?? null,
               }),
             ],
             define: {

@@ -449,6 +449,17 @@ export interface BookSchemasOptions {
   corpus?: BookCorpus;
 }
 
+/**
+ * The KaTeX options the scaffold renders math with: in the book body
+ * (rehype-katex) and in the string props a component renders itself (a
+ * `<Figure caption>`).
+ */
+export interface KatexRenderOptions {
+  strict: 'error';
+  trust: true;
+  macros: Record<string, string>;
+}
+
 /** Options for the internal `bookScaffoldIntegration`. See PACKAGE_DESIGN.md §6. */
 export interface BookScaffoldIntegrationOptions {
   profile: BookProfile;
@@ -462,6 +473,14 @@ export interface BookScaffoldIntegrationOptions {
    * (academic and research-portfolio render math).
    */
   math?: boolean;
+  /**
+   * The options the body's math is rendered with, exposed to components
+   * through the book-config virtual module so that math in a string prop
+   * (`<Figure caption>`) is rendered the same way (ssm-foundations#56).
+   * `defineBookConfig` passes them when it wires KaTeX. Null or omitted,
+   * components print such a prop as typed.
+   */
+  katex?: KatexRenderOptions | null;
   /**
    * Per-route override; merged into the profile's defaults.
    * v4.0.0: `routes.frontmatter` widened to `boolean | { enabled, prefix? }`
