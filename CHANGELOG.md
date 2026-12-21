@@ -42,9 +42,20 @@ All notable changes to `book-scaffold-astro`. Format follows [Keep a Changelog](
   no dollar sign is printed byte for byte as before. Books without
   scaffold-wired math are unchanged, and `alt` and the SVG `<title>` keep the
   plain string.
+- **The sidebar's index link points at a route that exists (#238).** Since
+  5.0.0, a multi-book app without corpus mode linked each book's index at
+  `/chapters/<book>/`, which it does not serve; and since 4.26.0, a page of
+  such an app that belongs to no book (`/search/`, `/references/`) linked
+  `/chapters/`, which it does not serve either. The link now comes from
+  `indexHref`: corpus mode keeps `/chapters/<book>/` and `/chapters/`; an app
+  whose chapters carry a book and whose `chapterRoute` is outside `/chapters/`
+  links `/<book>/`, and the site root on a page in no book; every other app
+  keeps `/chapters/` (a book field alone does not move the link).
 
 ### Added
 
+- `indexHref(currentBook, { multiBook, corpus, chapterRoute, baseUrl })`, exported from the
+  package root: the index link for each app shape.
 - `defineBookConfig({ math })`: an explicit boolean that overrides the
   detection. Non-boolean values fail with a configuration error.
 - `katex` on the `virtual:book-scaffold/book-config` module: the options the
@@ -68,6 +79,9 @@ All notable changes to `book-scaffold-astro`. Format follows [Keep a Changelog](
   the options reaching components equal to the body's, and `null` for a
   math-free book; and three built sites (a math book, a math-free book, a
   caption with invalid TeX). Package suite: 783 passing; create-book: 32.
+  the resolved config says math; `indexHref` for single-book, multi-book
+  (in a book and in none, at root and non-root bases) and corpus apps
+  (#238). Package suite: 757 passing; create-book: 32.
 
 ## [5.2.0] — 2026-07-13
 

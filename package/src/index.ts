@@ -173,6 +173,7 @@ export {
   bookOf,
   slugOf,
   isCurrentChapter,
+  indexHref,
   type ChapterLike,
 } from './lib/nav-href.js';
 
