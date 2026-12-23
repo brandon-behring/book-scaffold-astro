@@ -2,6 +2,23 @@
 
 All notable changes to `book-scaffold-astro`. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [5.3.1] — 2026-12-23
+
+Patch release for books with math in figure captions. Take it instead of 5.3.0.
+
+### Fixed
+
+- **A root sign in a figure's caption.** KaTeX draws some signs as SVG: a root, a wide hat, an arrow. The rule for the
+  figure's own picture (`figure.figure svg`) also reached such a sign in the caption and left it no height, so
+  `\sqrt{2n+1}` read as 2n+1. The stylesheet now leaves KaTeX's drawings their height. Math in captions is new in 5.3.0,
+  so the fault is too. It was found in the first book that moved to 5.3.0, before that book was published.
+
+### Tests
+
+- A fixture page has a root, a wide hat and an arrow in a caption. In a real browser, at two widths, each sign must have
+  the height of its box; this fails on 5.3.0. A second test checks that the figure's own picture still fits the column.
+  Package suite: 785 passing; create-book: 32.
+
 ## [5.3.0] — 2026-12-23
 
 The number 5.2.1 stood in the package files from 2026-11-12 and was never published to npm; its changes are part of this

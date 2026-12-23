@@ -1,0 +1,17 @@
+---
+// For gallery/tests/fixtures/caption-math.spec.ts: signs that KaTeX draws as SVG, in a figure's caption.
+import Base from '@brandon_m_behring/book-scaffold-astro/layouts/Base.astro';
+import Figure from '@brandon_m_behring/book-scaffold-astro/components/Figure.astro';
+
+const picture = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='2400' height='300'/%3E";
+const caption = String.raw`A root $\sqrt{2n+1}$, a wide hat $\widehat{abc}$, an arrow $\overrightarrow{AB}$ and a sum $a+b$.`;
+---
+
+<Base title="Math in a caption">
+  <Figure
+    id="fig-caption-math"
+    src={picture}
+    alt="An empty picture, wider than the page"
+    caption={caption}
+  />
+</Base>

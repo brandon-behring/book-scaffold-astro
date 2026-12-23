@@ -525,6 +525,12 @@ figure.figure svg {
   max-width: 100%;
   height: auto;
 }
+/* KaTeX draws a root sign, a wide hat or an arrow as an SVG that takes the height of its box. The rule above is meant for
+   the figure's own drawing; on such a sign in the caption it would leave no height, and \sqrt{x} would read as x. */
+figure.figure .katex svg {
+  max-width: none;
+  height: inherit;
+}
 figure.figure figcaption {
   font-size: var(--text-sm);
   color: var(--color-text-muted);
