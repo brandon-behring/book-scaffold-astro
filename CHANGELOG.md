@@ -2,7 +2,13 @@
 
 All notable changes to `book-scaffold-astro`. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
-## [5.2.1] — 2026-10-30
+## [5.3.0] — 2026-12-23
+
+The number 5.2.1 stood in the package files from 2026-11-12 and was never published to npm; its changes are part of this
+release.
+
+**Before you upgrade a book with math,** look at the figure captions that hold a dollar sign. Text between two dollar
+signs is now read as math, and math that KaTeX rejects there stops the build (see "Fixed").
 
 ### Fixed
 
@@ -51,6 +57,12 @@ All notable changes to `book-scaffold-astro`. Format follows [Keep a Changelog](
   whose chapters carry a book and whose `chapterRoute` is outside `/chapters/`
   links `/<book>/`, and the site root on a page in no book; every other app
   keeps `/chapters/` (a book field alone does not move the link).
+- **`references.json` no longer repeats the whole `.bib` file in every entry
+  (#250).** `build-bib` copied citation-js's record of the conversion into each
+  entry, so the file grew with the square of the number of entries. For a
+  bibliography of 495 entries it is now 0.9 MB instead of 158 MB, and building
+  that book took 7 seconds instead of 18, with a peak memory of 0.5 GB instead
+  of 3.5 GB. The built pages are the same.
 
 ### Added
 
@@ -63,6 +75,11 @@ All notable changes to `book-scaffold-astro`. Format follows [Keep a Changelog](
   `null` when the scaffold wires no KaTeX. A component that renders math in a
   string prop reads them from there.
 
+### Changed
+
+- Recipe 00 starts a book with `npx @brandon_m_behring/create-book` and says that no GitHub repository is created (#229).
+  Recipe 20 extracts cards as tool-neutral JSON (#227). Recipe 24 describes math in captions (ssm-foundations#56).
+
 ### Tests
 
 - Detection from the plugin function, a `[plugin, options]` tuple and the
@@ -71,17 +88,17 @@ All notable changes to `book-scaffold-astro`. Format follows [Keep a Changelog](
   (and `null` without metadata); `validate` accepting TeX braces in a
   course-notes book with `remark-math` while a math-free course-notes book
   still checks links between dollar signs; `qa` parsing TeX braces exactly when
-  the resolved config says math. Caption math (ssm-foundations#56): the
+  the resolved config says math; `indexHref` for single-book, multi-book
+  (in a book and in none, at root and non-root bases) and corpus apps
+  (#238); no entry of `references.json` holding text of another one (#250).
+  Caption math (ssm-foundations#56): the
   splitter against the body's own parser (remark-math) on 30 strings and on
   every string of up to six characters over a dollar sign, a backtick, a
   backslash, a letter and a space; KaTeX output with scaffold and book
   macros; HTML escaping equal to Astro's; the error that names the figure;
   the options reaching components equal to the body's, and `null` for a
   math-free book; and three built sites (a math book, a math-free book, a
-  caption with invalid TeX). Package suite: 783 passing; create-book: 32.
-  the resolved config says math; `indexHref` for single-book, multi-book
-  (in a book and in none, at root and non-root bases) and corpus apps
-  (#238). Package suite: 757 passing; create-book: 32.
+  caption with invalid TeX). Package suite: 785 passing; create-book: 32.
 
 ## [5.2.0] — 2026-07-13
 

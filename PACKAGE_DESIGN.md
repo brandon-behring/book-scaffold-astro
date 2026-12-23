@@ -1,6 +1,6 @@
 # Package Design — `@brandon_m_behring/book-scaffold-astro` v5
 
-> **Status**: living API contract, updated through v5.2.0.
+> **Status**: living API contract, updated through v5.3.0.
 > **Origin**: the v3.0 npm-package pivot designed on 2026-05-18; historical
 > branch `v3.0` forked `main`@`529205b` (`v2.0.0`).
 > **Master plan**: `~/.claude/plans/i-want-to-investigate-recursive-yao.md` (12 D-decisions).
@@ -279,6 +279,11 @@ export interface BookConfigOptions extends Omit<AstroUserConfig, 'integrations' 
   /** Optional. Consumer-supplied KaTeX macros merged on top of ssmMacros (#22). */
   katexMacros?: Readonly<Record<string, string>>;
 
+  /** Optional (v5.3.0, #230). Whether chapters use TeX math; `validate` and `qa`
+   *  parse authored links with the same grammar. Omit to detect it: true when
+   *  `remark-math` is among the resolved remark plugins. */
+  math?: boolean;
+
   /** Optional. Cross-profile CSS escape hatch. Basenames only. Array concat. */
   extraStyles?: readonly string[];
 
@@ -335,7 +340,7 @@ export function defineBookConfig(opts: BookConfigOptions): Promise<AstroUserConf
 5. Require `site` to be set after composition; throw otherwise.
 6. Build the package's standard integration list: `[mdx(), preact(), sitemap(), bookScaffoldIntegration({ preset, routes, extraStyles, mdxComponentsModule, securityHeaders })]`.
 7. Thread `securityHeaders`, `siblingBooks`, `chapterRoute`, and `bookField` to the integration without forwarding them to Astro's own config. Security-header omission means defaults, `false` means no scaffold emission, and `{ contentSecurityPolicy }` replaces only the default CSP. Non-enumerable resolved metadata exposes the evaluated sibling registry and chapter-route contract to CLI tooling, avoiding source-text parsing of computed/spread config.
-8. If `PROFILES[preset]?.katex === true` (academic + research-portfolio), dynamically import `remark-math`, `rehype-katex`, and `ssmMacros`; merge `katexMacros` on top; append to `markdown.remarkPlugins` / `markdown.rehypePlugins`.
+8. If `PROFILES[preset]?.katex === true` (academic + research-portfolio), dynamically import `remark-math`, `rehype-katex`, and `ssmMacros`; merge `katexMacros` on top; append to `markdown.remarkPlugins` / `markdown.rehypePlugins`. The same options object (`strict`, `trust`, the merged macros) is `katex` on the virtual module `virtual:book-scaffold/book-config`, and `null` when the scaffold wires no KaTeX. `<Figure caption>` reads it from there, so its math is rendered as in the body (v5.3.0).
 9. Concatenate `extraIntegrations` after the package list.
 10. Normalize `seo.ogCards`; when enabled, append its post-render integration
     after every scaffold, Style, and consumer integration so its
@@ -994,6 +999,13 @@ h2–h6 GitHub-style heading slugs (including duplicate suffixes). Heading keys
 are opaque/path-qualified and sibling validation resolves exact href values, so
 the same fragment in multiple chapters is lossless. The legacy defaults remain
 shared numbering and `/chapters/:id/`, and component ID keys are unchanged.
+
+The sidebar's index link comes from
+`indexHref(currentBook, { multiBook, corpus, chapterRoute, baseUrl })`, which
+the package root exports (v5.3.0, #238). Corpus mode links `/chapters/<book>/`
+in a book and `/chapters/` outside one. An app whose chapters carry a book and
+whose `chapterRoute` is outside `/chapters/` links `/<book>/`, and the site root
+outside a book. Every other app links `/chapters/`.
 
 **Astro base resolution (#190).** `validate` separately evaluates the actual
 `astro.config.*` through Vite and reads `config.base` via

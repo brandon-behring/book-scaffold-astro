@@ -296,7 +296,7 @@ export interface BookConfigOptions {
    */
   securityHeaders?: SecurityHeadersConfig | false;
   /**
-   * v5.2.1 (#230): whether chapters use TeX math (`$…$`, `$$…$$`). Package
+   * v5.3.0 (#230): whether chapters use TeX math (`$…$`, `$$…$$`). Package
    * tooling (`validate`, `qa`) parses authored links with the same grammar,
    * so valid braces such as `$\pi_{\text{ref}}$` are not read as MDX
    * expressions. Omit to detect it: true when `remark-math` is among the
@@ -468,7 +468,7 @@ export interface BookScaffoldIntegrationOptions {
   /** Resolved theorem-family counter strategy exposed to package CLI tooling. */
   numberStyle?: NumberStyle;
   /**
-   * v5.2.1 (#230): resolved TeX-math flag exposed to package CLI tooling.
+   * v5.3.0 (#230): resolved TeX-math flag exposed to package CLI tooling.
    * `defineBookConfig` always passes it; omitted, the preset default applies
    * (academic and research-portfolio render math).
    */

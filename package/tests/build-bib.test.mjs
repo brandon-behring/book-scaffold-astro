@@ -31,10 +31,11 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const SCRIPT = resolve(__dirname, '..', 'scripts', 'build-bib.mjs');
 const MANIFEST_FIXTURE = resolve(__dirname, 'fixtures', 'sources', 'manifest.yaml');
 
-/** Run build-bib in a temp cwd; optionally seed sources/manifest.yaml. */
-function runInTempDir({ withManifest } = {}) {
+/** Run build-bib in a temp cwd; optionally seed sources/manifest.yaml and bibliography.bib. */
+function runInTempDir({ withManifest, bib } = {}) {
   const tmp = mkdtempSync(join(tmpdir(), 'book-scaffold-bib-'));
   try {
+    if (bib) writeFileSync(join(tmp, 'bibliography.bib'), bib);
     if (withManifest) {
       const sdir = join(tmp, 'sources');
       mkdirSync(sdir, { recursive: true });
@@ -57,6 +58,21 @@ function runInTempDir({ withManifest } = {}) {
 test('build-bib: no .bib → empty references.json (no crash)', () => {
   const { refs } = runInTempDir({ withManifest: false });
   assert.deepEqual(refs, {});
+});
+
+test('#250: an entry of references.json holds nothing of the other entries', () => {
+  const { refs } = runInTempDir({
+    bib: [
+      '@article{alpha2024, author = {Alpha, Ada}, title = {First Title}, year = {2024}}',
+      '@article{beta2025, author = {Beta, Ben}, title = {Second Title}, year = {2025}}',
+    ].join('\n\n'),
+  });
+  assert.deepEqual(Object.keys(refs), ['alpha2024', 'beta2025']);
+  assert.equal(refs.alpha2024.title, 'First Title');
+  assert.equal(refs.alpha2024.author[0].family, 'Alpha');
+  assert.equal(refs.beta2025.issued['date-parts'][0][0], 2025);
+  assert.doesNotMatch(JSON.stringify(refs.alpha2024), /beta2025|Second Title/);
+  assert.doesNotMatch(JSON.stringify(refs.beta2025), /alpha2024|First Title/);
 });
 
 test('build-bib: no manifest → no sources.json emitted (academic/minimal stay clean)', () => {

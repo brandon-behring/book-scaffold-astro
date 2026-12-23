@@ -317,7 +317,7 @@ export function bookScaffoldIntegration(
     profile,
     corpus,
     numberStyle = 'shared',
-    // v5.2.1 (#230): defineBookConfig always resolves it; direct callers
+    // v5.3.0 (#230): defineBookConfig always resolves it; direct callers
     // that omit it get the preset default below.
     math,
     // The body's KaTeX options, for components that render math in a string

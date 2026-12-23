@@ -134,7 +134,13 @@ async function buildReferences(selection) {
     process.exit(1);
   }
 
-  const byKey = Object.fromEntries(data.map((entry) => [entry.id, entry]));
+  // citation-js records in `_graph` how it read each entry, and that record
+  // holds the text of the whole .bib file. Copied into every entry, it makes
+  // the file grow with the square of the number of entries (#250). Nothing
+  // reads it.
+  const byKey = Object.fromEntries(
+    data.map(({ _graph, ...entry }) => [entry.id, entry]),
+  );
 
   if (selection.corpus) {
     DIAGNOSTIC_SCOPE = 'corpus';
