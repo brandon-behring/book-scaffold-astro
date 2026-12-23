@@ -280,7 +280,7 @@ function isRecord(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
-// v5.2.1 (#230): same rule as validate — the resolved config's math flag
+// v5.3.0 (#230): same rule as validate — the resolved config's math flag
 // (detected or explicit) wins; without metadata the preset default applies.
 function mathEnabled(preset, config) {
   if (typeof config?.math === 'boolean') return config.math;

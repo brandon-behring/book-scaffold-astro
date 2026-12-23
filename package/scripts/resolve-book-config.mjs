@@ -13,7 +13,7 @@ export const DEFAULT_TOOLING_CONFIG = Object.freeze({
   apparatusRoutes: Object.freeze([]),
   enabledRoutes: Object.freeze([]),
   frontmatterRoute: '/frontmatter/[slug]',
-  // v5.2.1 (#230): null = no scaffold metadata; tooling then falls back to
+  // v5.3.0 (#230): null = no scaffold metadata; tooling then falls back to
   // the preset default (academic, research-portfolio).
   math: null,
   base: '/',

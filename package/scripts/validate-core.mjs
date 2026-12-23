@@ -307,7 +307,7 @@ const PRESET = PRESET_CANDIDATE;
 context.preset = PRESET;
 // Alias kept for downstream message text only; the resolution above is canonical.
 const PROFILE = PRESET;
-// v5.2.1 (#230): parse authored links with the grammar the book renders.
+// v5.3.0 (#230): parse authored links with the grammar the book renders.
 // The resolved config says whether remark-math is installed (detected or
 // explicit); without scaffold metadata the preset default applies.
 const MATH_ENABLED = typeof TOOLING_CONFIG.math === 'boolean'

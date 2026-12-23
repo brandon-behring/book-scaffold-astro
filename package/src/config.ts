@@ -85,7 +85,7 @@ will evolve based on real friction reports.`,
 }
 
 /**
- * v5.2.1 (#230): true when an Astro remark-plugin entry is remark-math.
+ * v5.3.0 (#230): true when an Astro remark-plugin entry is remark-math.
  * Entries may be the plugin function, a `[plugin, options]` tuple, or the
  * package name. remark-math's default export is the named function
  * `remarkMath`; matching on the name rather than identity also recognizes a
@@ -258,7 +258,7 @@ export async function defineBookConfig(
   // payload, which intentionally exposes only ogImage + twitterHandle.
   const ogCards = normalizeOgCardsConfig(opts.seo?.ogCards);
 
-  // v5.2.1 (#230): the book renders TeX math when remark-math is among the
+  // v5.3.0 (#230): the book renders TeX math when remark-math is among the
   // remark plugins this config will install (profile KaTeX wiring, composed
   // styles, or the consumer's own `markdown`). Package tooling must parse
   // authored links with the same grammar, or valid `$\pi_{\text{ref}}$`
@@ -397,7 +397,7 @@ export async function defineBookConfig(
     releaseStatus: _releaseStatus,
     // v4.27.0 (#188): consumed by the scaffold integration at build:done.
     securityHeaders: _securityHeaders,
-    // v5.2.1 (#230): consumed by package tooling via integration metadata.
+    // v5.3.0 (#230): consumed by package tooling via integration metadata.
     math: _math,
     description: _description,
     portfolio: _portfolio,
