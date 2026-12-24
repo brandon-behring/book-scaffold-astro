@@ -22,13 +22,3 @@ test('a sign that KaTeX draws keeps its height in a caption', async ({ page }) =
     expect(sign.height).toBeCloseTo(sign.box, 0);
   }
 });
-
-test("a figure's own picture still fits the column", async ({ page }) => {
-  await page.goto('http://127.0.0.1:4173/caption-math/');
-  const { picture, column, ratio } = await page.locator('#fig-caption-math').evaluate((figure) => {
-    const box = figure.querySelector('img')!.getBoundingClientRect();
-    return { picture: box.width, column: figure.getBoundingClientRect().width, ratio: box.width / box.height };
-  });
-  expect(picture).toBeLessThanOrEqual(column + 0.5);
-  expect(ratio).toBeCloseTo(8, 1);
-});

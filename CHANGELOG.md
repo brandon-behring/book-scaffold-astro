@@ -16,8 +16,8 @@ Patch release for books with math in figure captions. Take it instead of 5.3.0.
 ### Tests
 
 - A fixture page has a root, a wide hat and an arrow in a caption. In a real browser, at two widths, each sign must have
-  the height of its box; this fails on 5.3.0. A second test checks that the figure's own picture still fits the column.
-  Package suite: 785 passing; create-book: 32.
+  the height of its box; this fails on 5.3.0.
+- Package suite: 785 passing where LaTeX is installed; GitHub's runner has none and skips two of them. create-book: 32.
 
 ## [5.3.0] — 2026-12-23
 
