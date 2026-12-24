@@ -5,7 +5,7 @@ The toolkit and bootstrap CLI publish automatically from
 npm trusted publishing uses GitHub OIDC; no long-lived `NPM_TOKEN` is part of
 the release path.
 
-Last verified: 2026-12-23 (`v5.3.0`).
+Last verified: 2026-12-23 (`v5.3.1`).
 
 ## Canonical release state
 
